@@ -1,4 +1,4 @@
-# DEEP DRILL — Dokumen Desain v0.1
+# DEEP DRILL — Dokumen Desain v0.2
 
 > Setiap tap menurunkan bor. Semakin dalam, semakin kaya dan semakin asing dunianya. Runtuhkan poros kapan saja untuk mulai lagi dengan inti bor yang lebih ganas.
 
@@ -46,37 +46,37 @@ Depth bukan turunan dari ore. Keduanya saling dorong: makin dalam makin kaya per
 
 ## 4. Lapisan (Strata)
 
-Ambang kedalaman eksponensial agar progres terasa logaritmik.
+Angka di bawah adalah hasil tuning simulator (`deepdrill/sim/`), bukan angka awal v0.1. Hardness naik x4 per lapisan, richness = hardness x rasio ringan (1 sampai 3.5), sehingga ore per detik hanya naik pelan dengan kedalaman sementara ore per meter naik tajam. Tanpa ini ekonomi meledak: pada angka v0.1 simulator mencapai Void dalam 8 menit.
 
 | # | Lapisan | Depth (m) | Hardness | Richness | Visual | Mekanik baru |
 |---|---|---|---|---|---|---|
-| 1 | Topsoil | 0 - 100 | 1 | 1 | coklat, akar | tutorial |
-| 2 | Stone | 100 - 500 | 2 | 3 | abu, retakan | rig 2-3 |
-| 3 | Iron | 500 - 2k | 4 | 10 | karat, urat gelap | Ore Vein (klik bonus) |
-| 4 | Gold | 2k - 10k | 8 | 40 | bintik emas | Gas Pocket (judi) |
-| 5 | Crystal | 10k - 50k | 16 | 150 | sian menyala, emissive | Resonance (chain crit) |
-| 6 | Magma | 50k - 250k | 32 | 600 | oranye, partikel bara | Heat gauge + Coolant |
-| 7 | Abyss | 250k - 1M | 64 | 2500 | hitam, ungu | Relic drop naik |
-| 8 | Void | 1M+ | 128 | 10000 | bintang terbalik | akhir run, collapse sangat menguntungkan |
+| 1 | Topsoil | 0 - 100 | 1 | 1 | coklat | tutorial |
+| 2 | Stone | 100 - 700 | 4 | 4.8 | abu | Overdrive terbuka |
+| 3 | Iron | 700 - 4k | 16 | 24 | karat | Ore Vein |
+| 4 | Gold | 4k - 25k | 64 | 115 | bintik emas | Gas Pocket |
+| 5 | Crystal | 25k - 150k | 256 | 563 | sian menyala | Resonance (chain crit) |
+| 6 | Magma | 150k - 900k | 1024 | 2662 | oranye, bara naik | — (Heat gauge ditunda) |
+| 7 | Abyss | 900k - 5M | 4096 | 12288 | hitam ungu | — (Relic ditunda) |
+| 8 | Void | 5M+ | 16384 x (depth/5M)^0.4 | mengikuti hardness | bintang | tanpa batas, makin keras |
 
-Transisi lapisan = momen seremonial: flash layar, kamera tarik mundur sebentar, kartu nama "MEMASUKI: CRYSTAL", fanfare. Ini milestone yang paling murah dibuat dan paling diingat pemain.
+Transisi lapisan = momen seremonial: flash layar, kamera tarik mundur sebentar, kartu nama "MEMASUKI: CRYSTAL", fanfare.
 
 ## 5. Rig (produksi pasif)
 
-Delapan jenis, kurva ala Cookie Clicker. Cost multiplier 1.15 per unit. Milestone kepemilikan 10 / 25 / 50 / 100 / 200 menggandakan output rig itu, memberi ritme "tembok lalu ledakan".
+Delapan jenis. Cost multiplier **1.22** per unit (1.15 ala Cookie Clicker terbukti terlalu murah di simulator). Milestone kepemilikan 25 / 50 / 100 / 200 / 300 / 400 / 500 menggandakan output rig itu.
 
-| # | Rig | Base cost (ore) | Base output (m/s) | Unlock |
+| # | Rig | Base cost (ore) | Base output (m/s) | Unlock (m) |
 |---|---|---|---|---|
-| 1 | Pick Crew | 15 | 0.1 | awal |
-| 2 | Steam Drill | 100 | 1 | 50 m |
-| 3 | Conveyor | 1.1k | 8 | Stone |
-| 4 | Blast Team | 12k | 47 | Iron |
-| 5 | Laser Bore | 130k | 260 | Gold |
-| 6 | Magma Pump | 1.4M | 1.4k | Crystal |
-| 7 | Resonator | 20M | 7.8k | Magma |
-| 8 | Void Siphon | 330M | 44k | Abyss |
+| 1 | Pick Crew | 15 | 0.1 | 0 |
+| 2 | Steam Drill | 100 | 1 | 40 |
+| 3 | Conveyor | 1.1k | 8 | 100 |
+| 4 | Blast Team | 12k | 47 | 500 |
+| 5 | Laser Bore | 130k | 260 | 2k |
+| 6 | Magma Pump | 1.4M | 1.4k | 10k |
+| 7 | Resonator | 20M | 7.8k | 50k |
+| 8 | Void Siphon | 330M | 44k | 250k |
 
-Setiap rig punya mesh low-poly yang muncul fisik di tepian dinding poros, spiral ke bawah. Visual dibatasi 20 instance per jenis, sisanya tersirat lewat skala/glow. Angka semua ini hanya titik awal, ditentukan ulang oleh simulator (lihat bab 11).
+Upgrade run (hilang saat collapse): Drill Bit (tap x2/level, 12 level), Linked Rig (tap +2% rig power/level), Carbide Tip (hardness -8%/level).
 
 ## 6. Event (variable reward)
 
@@ -92,7 +92,7 @@ Tidak ada event negatif murni. Kerugian hanya datang dari pilihan pemain (Ignite
 ## 7. Collapse (prestige lapis 1)
 
 - Kapan saja, pemain meruntuhkan poros. Animasi: dinding runtuh dari bawah ke atas, debu, kamera naik ke permukaan.
-- **Cores** = `floor( (maxDepth / 1000) ^ 0.55 )`. Target: collapse pertama di menit 45-60 pada depth ~10k = 3 Cores. Angka ini dituning simulator.
+- **Cores** = `floor( (maxDepth / 1000) ^ 0.45 )`. Bonus power permanen = `8% x totalCores^0.75` (sublinear; versi linear meledak di simulator menjadi jutaan Cores dalam 3 hari).
 - Reset: ore, rig, upgrade run, depth. Dipertahankan: Cores, Core Tree, Relic, statistik, jejak permukaan.
 - **Jejak permukaan permanen.** Tiap collapse menambah bangunan di markas permukaan (headframe lebih tinggi, gudang, menara). Pemain menahan collapse bukan karena multiplier, tapi karena mau melihat markas bertambah.
 
@@ -166,11 +166,15 @@ deepdrill/
 - `localStorage`, autosave 10 detik dan saat `beforeunload`.
 - Export/import file JSON save dari menu. Desktop offline, pemain akan ingin backup.
 
+## 12b. Hasil Simulator v0.2
+
+Run pertama, 3 klik/detik selama 5 menit lalu idle: Stone 17 detik, Iron 2 menit, Gold 8 menit, Crystal 22 menit, Magma 48 menit, Abyss 1 jam 47 menit, Void 5,5 jam. Proyeksi 30 hari (3 sesi x 20 menit/hari): Void hari ke-4, lalu melambat ke ~700M m pada hari ke-30 dengan ~50 collapse. Kesimpulan jujur: v0.2 menopang 1 minggu pertama dengan baik; minggu 2-4 butuh Challenges dan Site 2 (bab 8), bukan tuning angka lagi.
+
 ## 13. Urutan Build
 
-1. **v0.1 Vertical slice**: tap, 3 rig, 3 lapisan, poros 3D turun, SFX dasar, save. Pertanyaan yang dijawab: apakah menatap poros turun itu enak selama 10 menit?
-2. **v0.2 Loop penuh**: 8 rig, 8 lapisan, Vein, Gas Pocket, Collapse, Core Tree minimal, offline. Simulator mulai dipakai.
-3. **v0.3 Retensi**: welcome-back timelapse, jejak permukaan, Relic, Overdrive, tooltip payoff, hotkey.
+1. ~~**v0.1 Vertical slice**~~ dilewati, langsung v0.2.
+2. **v0.2 Loop penuh** (SELESAI, `deepdrill/`): 8 rig, 8 lapisan, Vein, Gas Pocket, Collapse, Core Tree 12 node, offline + welcome-back timelapse, jejak permukaan, Overdrive, tooltip payoff, hotkey, export/import save, simulator run dan 30 hari.
+3. **v0.3 Retensi**: Relic, Heat gauge Magma, polish visual rig dan permukaan, uji rasa 10 menit pertama oleh manusia.
 4. **v0.4 Umur panjang**: Challenges, Site 2, ending.
 
 Site 2 dan Challenges tidak dibangun sebelum loop collapse terbukti enak di v0.2. Kalau collapse tidak enak, konten tambahan hanya memperpanjang sesuatu yang tidak diinginkan.

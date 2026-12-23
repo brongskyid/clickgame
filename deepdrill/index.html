@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>DEEP DRILL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <aside id="left">
+    <div class="logo">DEEP<span>DRILL</span></div>
+    <div id="stratum-badge" class="badge">
+      <div class="b-name" id="stratum-name">TOPSOIL</div>
+      <div class="b-desc" id="stratum-desc"></div>
+      <div class="bar" id="stratum-bar"></div>
+      <div class="b-next" id="stratum-next"></div>
+    </div>
+    <div class="stat big"><div class="lbl">KEDALAMAN</div><div class="val"><span id="depth">0</span><small> m</small></div></div>
+    <div class="stat"><div class="lbl">ORE</div><div class="val" id="ore">0</div><div class="sub" id="ops">0 ore/s</div></div>
+    <div class="stat"><div class="lbl">BOR</div><div class="val sm" id="mps">0 m/s</div><div class="sub" id="tapp">1 m/tap</div></div>
+    <div class="stat"><div class="lbl">CORES</div><div class="val sm"><span id="cores">0</span> <small id="cores-total"></small></div><div class="sub">terdalam <span id="best">0 m</span></div></div>
+    <div id="combo" class="combo"></div>
+    <div id="stall" class="stall"></div>
+    <div class="spacer"></div>
+    <button id="btn-overdrive" class="od hidden"><span>OVERDRIVE</span></button>
+    <button id="btn-collapse" class="collapse"><span>COLLAPSE</span></button>
+    <div class="run-info" id="run-info"></div>
+  </aside>
+
+  <main id="tapzone">
+    <canvas id="gl"></canvas>
+    <div id="flash"></div>
+    <div id="fade"></div>
+    <div id="floats"></div>
+    <div id="vein-btn" class="vein-btn"><div class="vr">+0</div><div class="vl">ORE VEIN</div><div class="vt">6.0</div></div>
+    <div id="stratum-card" class="stratum-card"><div class="sc-pre">MEMASUKI</div><div class="sc-name">STONE</div><div class="sc-desc"></div></div>
+    <div id="toasts"></div>
+    <div class="hint">klik / tahan / <kbd>Space</kbd> untuk mengebor</div>
+  </main>
+
+  <aside id="right">
+    <div class="tabs">
+      <button class="tab on" data-tab="rigs">RIG</button>
+      <button class="tab" data-tab="upgrades">UPGRADE</button>
+      <button class="tab" data-tab="cores">CORES</button>
+    </div>
+    <section id="panel-rigs" class="panel on">
+      <div class="qtys">BELI <button class="qty on" data-q="1">1</button><button class="qty" data-q="10">10</button><button class="qty" data-q="100">100</button><button class="qty" data-q="max">MAX</button><span class="dim">· B = beli max semua</span></div>
+      <div id="rig-list" class="list"></div>
+    </section>
+    <section id="panel-upgrades" class="panel">
+      <div id="upgrade-list" class="list"></div>
+      <div class="note">Upgrade run hilang saat Collapse. Hotkey: <kbd>O</kbd> overdrive, <kbd>C</kbd> collapse, <kbd>M</kbd> suara, <kbd>H</kbd> bantuan.</div>
+    </section>
+    <section id="panel-cores" class="panel">
+      <div class="cores-head">Cores tersedia: <b id="tree-cores">0</b></div>
+      <div id="tree" class="tree"></div>
+      <div class="note">Cores didapat dari Collapse. Tiap Core yang pernah didapat juga memberi bonus drill power permanen.</div>
+    </section>
+    <div class="menu">
+      <button id="btn-sound">🔊 SUARA</button>
+      <button id="btn-particles">✦ PARTIKEL</button>
+      <button id="btn-help">? BANTUAN</button>
+      <button id="btn-export">⤓ EXPORT</button>
+      <button id="btn-import">⤒ IMPORT</button>
+      <button id="btn-reset" class="danger">RESET</button>
+      <input type="file" id="file-import" accept="application/json,.json" hidden>
+    </div>
+  </aside>
+
+  <div id="tip" class="tip"></div>
+
+  <div id="modals">
+    <div id="modal-gas" class="modal gas">
+      <div class="m-title">KANTONG GAS</div>
+      <p>Bor menembus kantong gas. Keputusan dalam <b id="gas-timer">20s</b>, lewat itu otomatis dibuang.</p>
+      <div class="m-actions">
+        <button id="gas-vent" class="safe"><b>BUANG</b><small>aman · produksi berhenti 10 detik</small></button>
+        <button id="gas-ignite" class="risky"><b>NYALAKAN</b><small>50%: ore 10 menit produksi · 50%: kehilangan 15% ore</small></button>
+      </div>
+    </div>
+    <div id="modal-collapse" class="modal">
+      <div class="m-title">COLLAPSE</div>
+      <p id="collapse-text"></p>
+      <div class="m-actions"><button id="collapse-yes" class="risky"><b>RUNTUHKAN</b></button><button id="collapse-no"><b>BATAL</b></button></div>
+    </div>
+    <div id="modal-welcome" class="modal">
+      <div class="m-title">SELAMAT DATANG KEMBALI</div>
+      <div class="w-ore" id="welcome-ore">+0</div>
+      <p id="welcome-text"></p>
+      <div class="m-actions"><button id="welcome-ok" class="safe"><b>LANJUT MENGEBOR</b></button></div>
+    </div>
+    <div id="modal-help" class="modal help">
+      <div class="m-title" id="help-title">DEEP DRILL</div>
+      <div class="h-grid">
+        <div><b>Mengebor</b><br>Klik atau tahan di poros, atau tekan <kbd>Space</kbd>. Klik cepat membangun COMBO sampai x2. Tahan = auto-bor 40%.</div>
+        <div><b>Kedalaman</b><br>Makin dalam, batu makin keras tapi tiap meter makin kaya. Tiap lapisan baru membuka mekanik baru.</div>
+        <div><b>Rig</b><br>Produksi pasif. Lihat "balik modal" untuk memilih. Milestone 25/50/100/200 menggandakan output rig itu. Hotkey <kbd>1</kbd>–<kbd>8</kbd>, <kbd>Shift</kbd> x10, <kbd>Ctrl</kbd> max.</div>
+        <div><b>Overdrive</b><br>Terisi oleh klik. Penuh → <kbd>O</kbd> → x2 semua produksi 30 detik.</div>
+        <div><b>Ore Vein &amp; Gas</b><br>Vein: klik kantong menyala sebelum hilang. Gas: pilih buang (aman) atau nyalakan (judi).</div>
+        <div><b>Collapse</b><br>Runtuhkan poros, dapat Cores sesuai kedalaman maksimum. Cores dibelanjakan di pohon permanen. Markas di permukaan bertambah tiap collapse.</div>
+        <div><b>Offline</b><br>Rig tetap bekerja saat game ditutup (50%, cap 8 jam, bisa dinaikkan). Save otomatis di browser ini; export untuk backup.</div>
+        <div><b>Tips</b><br>Jangan menunggu rig mahal kalau yang murah balik modal lebih cepat. Collapse pertama paling enak di sekitar lapisan CRYSTAL.</div>
+      </div>
+      <div class="m-actions"><button id="help-ok" class="safe"><b>MULAI</b></button></div>
+      <div class="credit">Dibuat oleh ANDI BINTORO</div>
+    </div>
+  </div>
+</div>
+<script src="three.min.js"></script>
+<script src="config.js"></script>
+<script src="audio.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
